@@ -205,10 +205,71 @@
 
     <!-- Start CTA -->
     <div class="flex flex-col items-center gap-2 pb-2">
-      <button id="btn-start-adventure" type="button" onclick="goToCharSelect()" class="group relative z-40 pointer-events-auto px-8 sm:px-12 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-slate-950 font-epic font-black text-base sm:text-xl tracking-wider shadow-[0_0_30px_rgba(245,158,11,0.6)] hover:scale-105 active:scale-95 transition-all cursor-pointer">
-        ⚔️ MULAI PETUALANGAN
-      </button>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="btn-start-adventure" type="button" onclick="startSoloAdventure()" class="group relative z-40 pointer-events-auto px-7 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-slate-950 font-epic font-black text-sm sm:text-lg tracking-wider shadow-[0_0_30px_rgba(245,158,11,0.6)] hover:scale-105 active:scale-95 transition-all cursor-pointer">
+          ⚔️ MULAI PETUALANGAN
+        </button>
+        <button id="btn-start-mabar" type="button" onclick="openMabarModal()" class="group relative z-40 pointer-events-auto px-7 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-sky-500 via-cyan-500 to-indigo-600 text-slate-950 font-epic font-black text-sm sm:text-lg tracking-wider shadow-[0_0_30px_rgba(56,189,248,0.55)] hover:scale-105 active:scale-95 transition-all cursor-pointer">
+          👥 MAIN BERSAMA (MABAR)
+        </button>
+      </div>
       <span class="text-[11px] text-slate-400">Gunakan kontrol analog PPSSPP di layar atau Keyboard (WASD / Panah + J/K/L/Spasi)</span>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MABAR ONLINE ROOM CODE ==================== -->
+  <div id="modal-mabar" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-6 border-sky-400/50">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-400">ONLINE CO-OP MULTIPLAYER</span>
+          <h3 class="font-epic text-lg sm:text-2xl font-black text-white">MAIN BERSAMA TEMAN (MABAR)</h3>
+        </div>
+        <button type="button" onclick="closeMabarModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">✕ Tutup</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Create Room (Host) -->
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-amber-500/40 flex flex-col justify-between">
+          <div>
+            <span class="text-[10px] font-bold text-amber-400 uppercase">1. Buat Ruangan Baru</span>
+            <h4 class="font-epic text-sm font-black text-white mt-0.5">JADI PENGUNDANG</h4>
+            <p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">Buat kode ruangan unik dan bagikan kepada temanmu agar masuk ke petualangan yang sama.</p>
+          </div>
+          <div class="mt-3">
+            <div id="mabar-generated-box" class="hidden mb-2.5 p-2.5 rounded-xl bg-slate-950 border border-amber-400/70 text-center">
+              <div class="text-[9px] text-slate-400 uppercase font-bold">Kode Ruangan Kamu</div>
+              <div class="flex items-center justify-center gap-2 mt-0.5">
+                <span id="mabar-host-code" class="font-mono text-xl font-black tracking-widest text-amber-300">------</span>
+                <button type="button" onclick="copyMabarCode()" class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-[10px] font-bold text-amber-200 hover:bg-amber-500/40">Salin</button>
+              </div>
+              <div id="mabar-lobby-status" class="text-[10px] text-emerald-400 font-semibold mt-1">Menunggu teman bergabung...</div>
+            </div>
+            <button id="btn-create-room" type="button" onclick="createMabarRoom()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs hover:brightness-110">
+              🔑 BUAT KODE RUANGAN
+            </button>
+            <button id="btn-proceed-host" type="button" onclick="proceedMabarToCharSelect()" class="hidden mt-2 w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400">
+              ⚔️ LANJUT PILIH KARAKTER →
+            </button>
+          </div>
+        </div>
+
+        <!-- Join Room (Guest) -->
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-sky-500/40 flex flex-col justify-between">
+          <div>
+            <span class="text-[10px] font-bold text-sky-400 uppercase">2. Gabung Ruangan</span>
+            <h4 class="font-epic text-sm font-black text-white mt-0.5">MASUKKAN KODE TEMAN</h4>
+            <p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">Ketik 6 digit kode ruangan dari teman pengundang untuk bergabung mabar.</p>
+          </div>
+          <div class="mt-3">
+            <input id="mabar-join-input" type="text" maxlength="6" placeholder="CONTOH: MW7492" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 focus:border-sky-400 outline-none text-center font-mono text-base font-black tracking-widest text-sky-300 uppercase mb-2" />
+            <div id="mabar-join-feedback" class="text-[10px] text-rose-400 font-semibold mb-1.5 min-h-[14px]"></div>
+            <button id="btn-join-room" type="button" onclick="joinMabarRoom()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-slate-950 font-extrabold text-xs hover:brightness-110">
+              🚀 GABUNG RUANGAN
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -440,6 +501,10 @@
           <div class="flex items-center justify-between mb-1">
             <span id="hud-hero-name" class="font-epic font-black text-xs sm:text-sm text-amber-300">PATIH</span>
             <span id="hud-diff-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 uppercase">MEDIUM</span>
+          </div>
+          <div id="hud-mabar-badge" class="hidden mb-1 px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-[9px] font-extrabold text-sky-300 flex items-center justify-between">
+            <span>👥 MABAR: <span id="hud-room-code-text">------</span></span>
+            <span id="hud-peers-count">1 Pemain</span>
           </div>
           <!-- HP / XP Bar -->
           <div class="mb-1.5">
@@ -685,6 +750,179 @@
 /* ============================================================================
    1. WEB AUDIO API SYNTHESIZER (BGM ADVENTURE & INTERACTIVE SFX)
    ============================================================================ */
+// Mabar (Multiplayer Co-op Room Code) Engine
+const MabarSystem = (() => {
+  let isActive = false;
+  let isHost = false;
+  let roomCode = '';
+  let peerId = 'mw_' + Math.random().toString(36).slice(2, 10);
+  let channel = null;
+  let heartbeatTimer = null;
+  let lastSyncSent = 0;
+  const peers = new Map();
+
+  function generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = 'MW';
+    for (let i = 0; i < 4; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return out;
+  }
+
+  function setupChannel(code) {
+    if (channel) {
+      try { channel.close(); } catch (e) {}
+    }
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(`mw_mabar_${code}`);
+      channel.onmessage = (ev) => {
+        const msg = ev.data;
+        if (!msg || msg.sender === peerId) return;
+        if (msg.type === 'ping' && isHost) {
+          broadcast({ type: 'pong', difficulty: state.difficulty, worldIdx: state.currentWorldIdx });
+        } else if (msg.type === 'pong' && !isHost) {
+          if (msg.difficulty) state.difficulty = msg.difficulty;
+        } else if (msg.type === 'state') {
+          updatePeerVisual(msg.sender, msg.payload);
+        } else if (msg.type === 'leave') {
+          removePeer(msg.sender);
+        }
+      };
+    }
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = setInterval(() => {
+      if (!isActive) return;
+      const now = Date.now();
+      for (const [id, p] of peers.entries()) {
+        if (now - p.lastSeen > 5000) removePeer(id);
+      }
+      updatePeerCountHUD();
+    }, 1500);
+  }
+
+  function broadcast(payload) {
+    if (channel && isActive) {
+      try { channel.postMessage({ sender: peerId, ...payload }); } catch (e) {}
+    }
+  }
+
+  function updatePeerVisual(id, data) {
+    let entry = peers.get(id);
+    if (!entry) {
+      entry = { data, lastSeen: Date.now(), mesh: null, charKey: null };
+      peers.set(id, entry);
+      updatePeerCountHUD();
+    }
+    entry.data = data;
+    entry.lastSeen = Date.now();
+
+    if (typeof worldGroup !== 'undefined' && worldGroup && (state.phase === 'stage' || state.phase === 'boss' || state.phase === 'miniboss')) {
+      const sameStage = data.worldIdx === state.currentWorldIdx && data.phase === state.phase;
+      if (sameStage) {
+        if (!entry.mesh || entry.charKey !== data.charKey) {
+          if (entry.mesh) worldGroup.remove(entry.mesh);
+          const built = createHero3DModel(data.charKey || 'junita');
+          entry.mesh = built.group;
+          entry.charKey = data.charKey;
+          worldGroup.add(entry.mesh);
+        }
+        entry.mesh.visible = true;
+        entry.mesh.position.set(data.x || 0, data.y || 0, data.z || 0);
+        entry.mesh.rotation.y = data.yaw || 0;
+      } else if (entry.mesh) {
+        entry.mesh.visible = false;
+      }
+    }
+  }
+
+  function removePeer(id) {
+    const entry = peers.get(id);
+    if (entry && entry.mesh && typeof worldGroup !== 'undefined' && worldGroup) {
+      worldGroup.remove(entry.mesh);
+    }
+    peers.delete(id);
+    updatePeerCountHUD();
+  }
+
+  function updatePeerCountHUD() {
+    const el = document.getElementById('hud-peers-count');
+    if (el) el.textContent = `${peers.size + 1} Pemain`;
+    const lobbyStatus = document.getElementById('mabar-lobby-status');
+    if (lobbyStatus && isActive) {
+      lobbyStatus.textContent = peers.size > 0
+        ? `✅ ${peers.size} teman telah bergabung!`
+        : 'Menunggu teman memasukkan kode...';
+    }
+  }
+
+  async function createRoom() {
+    isActive = true;
+    isHost = true;
+    roomCode = generateCode();
+    peers.clear();
+    setupChannel(roomCode);
+    return roomCode;
+  }
+
+  async function joinRoom(rawCode) {
+    const clean = (rawCode || '').trim().toUpperCase();
+    if (clean.length < 4) {
+      return { ok: false, msg: 'Masukkan kode ruangan yang valid (min. 4 karakter).' };
+    }
+    isActive = true;
+    isHost = false;
+    roomCode = clean;
+    peers.clear();
+    setupChannel(roomCode);
+    broadcast({ type: 'ping' });
+    return { ok: true };
+  }
+
+  function tickSync(nowMs) {
+    if (!isActive || !roomCode) return;
+    if (nowMs - lastSyncSent < 90) return;
+    lastSyncSent = nowMs;
+    broadcast({
+      type: 'state',
+      payload: {
+        charKey: state.selectedChar,
+        worldIdx: state.currentWorldIdx,
+        phase: state.phase,
+        x: state.hero.x,
+        y: state.hero.y,
+        z: state.hero.z,
+        yaw: state.hero.yaw
+      }
+    });
+  }
+
+  function reset() {
+    if (isActive) broadcast({ type: 'leave' });
+    isActive = false;
+    isHost = false;
+    roomCode = '';
+    clearInterval(heartbeatTimer);
+    if (channel) {
+      try { channel.close(); } catch (e) {}
+      channel = null;
+    }
+    for (const [id] of peers.entries()) removePeer(id);
+    peers.clear();
+  }
+
+  return {
+    get isActive() { return isActive; },
+    get isHost() { return isHost; },
+    get roomCode() { return roomCode; },
+    peers,
+    createRoom,
+    joinRoom,
+    tickSync,
+    reset
+  };
+})();
+
 const AudioEngine = (() => {
   let ctx = null;
   let bgmVolume = 0.55;
@@ -1346,6 +1584,7 @@ function onWindowResize() {
 }
 
 function clearWorldGroup() {
+  if (!worldGroup) return;
   while (worldGroup.children.length > 0) {
     worldGroup.remove(worldGroup.children[0]);
   }
@@ -1354,255 +1593,357 @@ function clearWorldGroup() {
   state.bloodOrbs = [];
   state.particles = [];
   state.comboEffects = [];
-  bossMesh = null;
-  doorMesh = null;
 }
 
 function buildTitleBackdrop() {
   clearWorldGroup();
-  scene.background = new THREE.Color(0x090d1a);
-  scene.fog = new THREE.FogExp2(0x090d1a, 0.025);
-
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(120, 120),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
+    new THREE.CircleGeometry(24, 36),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
   );
   floor.rotation.x = -Math.PI / 2;
   worldGroup.add(floor);
 
-  // Floating Divine Kidou Crystals
-  for (let i = 0; i < 22; i++) {
-    const crystal = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.6 + Math.random() * 0.8),
-      new THREE.MeshStandardMaterial({
-        color: i % 2 === 0 ? 0xf59e0b : 0x38bdf8,
-        emissive: i % 2 === 0 ? 0xd97706 : 0x0284c7,
-        emissiveIntensity: 0.6
-      })
-    );
-    crystal.position.set((Math.random() - 0.5) * 34, 1.5 + Math.random() * 8, (Math.random() - 0.5) * 30);
-    worldGroup.add(crystal);
-  }
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(6, 6.6, 36),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.03;
+  worldGroup.add(ring);
 
-  // Preview 3 Heroes standing together
-  const p1 = createHero3DModel('patih'); p1.group.position.set(-2.6, 0, 2); worldGroup.add(p1.group);
-  const p2 = createHero3DModel('junita'); p2.group.position.set(0, 0, 1.5); worldGroup.add(p2.group);
-  const p3 = createHero3DModel('azzam'); p3.group.position.set(2.6, 0, 2); worldGroup.add(p3.group);
+  const p1 = createHero3DModel('patih').group;
+  p1.position.set(-3.2, 0, 0);
+  const p2 = createHero3DModel('junita').group;
+  p2.position.set(0, 0, -1.2);
+  const p3 = createHero3DModel('azzam').group;
+  p3.position.set(3.2, 0, 0);
+  worldGroup.add(p1, p2, p3);
 }
 
-// Procedural 3D Warrior Builder
 function createHero3DModel(charKey) {
-  const cfg = CHARACTERS[charKey];
+  const data = CHARACTERS[charKey] || CHARACTERS.patih;
   const group = new THREE.Group();
 
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.5 });
-  const armorMat = new THREE.MeshStandardMaterial({ color: cfg.primaryColor, roughness: 0.35, metalness: 0.25 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: cfg.secondaryColor, emissive: cfg.secondaryColor, emissiveIntensity: 0.25 });
+  const isPatih = charKey === 'patih';
+  const isJunita = charKey === 'junita';
 
-  // Torso
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.55), armorMat);
-  torso.position.y = 1.45;
+  const bodyMat = new THREE.MeshStandardMaterial({ color: data.primaryColor, roughness: 0.38, metalness: 0.25 });
+  const darkArmorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.55 });
+  const goldTrimMat = new THREE.MeshStandardMaterial({
+    color: data.secondaryColor,
+    emissive: data.secondaryColor,
+    emissiveIntensity: 0.45,
+    metalness: 0.75,
+    roughness: 0.25
+  });
+  const skinMat = new THREE.MeshStandardMaterial({
+    color: isPatih ? 0xfcd34d : (isJunita ? 0xfde68a : 0xfed7aa),
+    roughness: 0.55
+  });
+  const eyeGlowMat = new THREE.MeshBasicMaterial({
+    color: isPatih ? 0x6ee7b7 : (isJunita ? 0x38bdf8 : 0x7dd3fc)
+  });
+
+  // Ground Hero Elemental Magic Circle Aura
+  const groundAura = new THREE.Mesh(
+    new THREE.RingGeometry(0.68, 0.92, 24),
+    new THREE.MeshBasicMaterial({ color: data.auraColor, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+  );
+  groundAura.rotation.x = -Math.PI / 2;
+  groundAura.position.y = 0.04;
+  group.add(groundAura);
+
+  // Armored Torso + Chestplate + Golden Belt + Flowing Battle Cape
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.28, 0.54), bodyMat);
+  torso.position.y = 1.48;
   torso.castShadow = true;
   group.add(torso);
 
-  // Chest Emblem
-  const emblem = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 0.6), trimMat);
-  emblem.position.y = 1.52;
-  group.add(emblem);
+  const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.72, 0.6), darkArmorMat);
+  chestPlate.position.y = 1.68;
+  group.add(chestPlate);
 
-  // Head
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), skinMat);
-  head.position.y = 2.42;
-  head.castShadow = true;
+  const chestCrest = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), goldTrimMat);
+  chestCrest.position.set(0, 1.72, 0.33);
+  group.add(chestCrest);
+
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.18, 0.58), goldTrimMat);
+  belt.position.y = 0.95;
+  group.add(belt);
+
+  const cape = new THREE.Mesh(
+    new THREE.BoxGeometry(0.94, 1.45, 0.08),
+    new THREE.MeshStandardMaterial({
+      color: isPatih ? 0x064e3b : (isJunita ? 0x581c87 : 0x0369a1),
+      roughness: 0.65
+    })
+  );
+  cape.position.set(0, 1.32, -0.34);
+  cape.rotation.x = 0.16;
+  group.add(cape);
+
+  // Shoulder Pauldrons
+  const pauldronL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), goldTrimMat);
+  pauldronL.position.set(-0.68, 2.02, 0);
+  const pauldronR = pauldronL.clone();
+  pauldronR.position.x = 0.68;
+  group.add(pauldronL, pauldronR);
+
+  // Scarf / Collar
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 20), goldTrimMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.y = 2.12;
+  group.add(collar);
+
+  // Detailed Hero Head, Glowing Eyes & Signature Headgear
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.62, 0.6), skinMat);
+  head.position.y = 2.48;
   group.add(head);
 
-  // Hair / Headgear
-  const hair = new THREE.Mesh(
-    charKey === 'junita' ? new THREE.ConeGeometry(0.45, 0.85, 12) : new THREE.SphereGeometry(0.41, 14, 14),
-    new THREE.MeshStandardMaterial({ color: charKey === 'junita' ? 0x581c87 : 0x0f172a })
-  );
-  hair.position.y = charKey === 'junita' ? 2.45 : 2.52;
-  group.add(hair);
+  [-0.14, 0.14].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.05), eyeGlowMat);
+    eye.position.set(ex, 2.5, 0.31);
+    group.add(eye);
+  });
 
-  // Arms
-  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.28), armorMat);
-  leftArm.position.set(-0.65, 1.45, 0);
-  group.add(leftArm);
+  if (isPatih) {
+    // Spiky Warrior Hair + Emerald Wind Headband with Flowing Tails
+    const hairCrown = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.42, 6), darkArmorMat);
+    hairCrown.position.set(0, 2.92, -0.04);
+    const headband = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.14, 0.66), goldTrimMat);
+    headband.position.y = 2.66;
+    const bandJewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), eyeGlowMat);
+    bandJewel.position.set(0, 2.66, 0.35);
+    const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.55, 0.05), goldTrimMat);
+    tailL.position.set(-0.14, 2.45, -0.38);
+    tailL.rotation.set(0.35, 0, -0.2);
+    const tailR = tailL.clone();
+    tailR.position.x = 0.14;
+    tailR.rotation.z = 0.2;
+    group.add(hairCrown, headband, bandJewel, tailL, tailR);
+  } else if (isJunita) {
+    // Noble Lightning Hood / Hijab Mantle + Royal Golden Tiara
+    const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.48, 0.85, 14), bodyMat);
+    hood.position.set(0, 2.44, -0.04);
+    const tiara = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 8, 20), goldTrimMat);
+    tiara.rotation.x = Math.PI / 2;
+    tiara.position.y = 2.68;
+    const tiaraGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), eyeGlowMat);
+    tiaraGem.position.set(0, 2.74, 0.34);
+    group.add(hood, tiara, tiaraGem);
+  } else {
+    // Azzam Samurai Crest + Flowing Blue Warrior Hair & Scarf
+    const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.26, 0.68), darkArmorMat);
+    hairTop.position.set(0, 2.82, -0.02);
+    const hornCrestL = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.38, 5), goldTrimMat);
+    hornCrestL.position.set(-0.22, 2.86, 0.28);
+    hornCrestL.rotation.set(0.3, 0, 0.45);
+    const hornCrestR = hornCrestL.clone();
+    hornCrestR.position.x = 0.22;
+    hornCrestR.rotation.z = -0.45;
+    group.add(hairTop, hornCrestL, hornCrestR);
+  }
 
-  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.28), armorMat);
-  rightArm.position.set(0.65, 1.45, 0);
-  group.add(rightArm);
+  // Armored Arms & Gauntlets
+  const leftArm = new THREE.Group();
+  leftArm.position.set(-0.68, 1.48, 0);
+  const lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.92, 0.26), bodyMat);
+  const lGauntlet = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.36, 0.31), goldTrimMat);
+  lGauntlet.position.y = -0.28;
+  leftArm.add(lArmMesh, lGauntlet);
 
-  // Signature Weapon / Aura on Right Hand
+  const rightArm = new THREE.Group();
+  rightArm.position.set(0.68, 1.48, 0);
+  const rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.92, 0.26), bodyMat);
+  const rGauntlet = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.36, 0.31), goldTrimMat);
+  rGauntlet.position.y = -0.28;
+  rightArm.add(rArmMesh, rGauntlet);
+  group.add(leftArm, rightArm);
+
+  // Armored Greaves & Warrior Boots
+  const leftLeg = new THREE.Group();
+  leftLeg.position.set(-0.25, 0.45, 0);
+  const lLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.88, 0.34), darkArmorMat);
+  const lBoot = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.32, 0.42), goldTrimMat);
+  lBoot.position.set(0, -0.28, 0.04);
+  leftLeg.add(lLegMesh, lBoot);
+
+  const rightLeg = new THREE.Group();
+  rightLeg.position.set(0.25, 0.45, 0);
+  const rLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.88, 0.34), darkArmorMat);
+  const rBoot = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.32, 0.42), goldTrimMat);
+  rBoot.position.set(0, -0.28, 0.04);
+  rightLeg.add(rLegMesh, rBoot);
+  group.add(leftLeg, rightLeg);
+
+  // Hero Signature Hand Weapon / Elemental Manifestation
   let weaponMesh = null;
-  if (charKey === 'patih') {
-    weaponMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.34, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0xa7f3d0, emissive: 0x10b981, emissiveIntensity: 1.2, transparent: true, opacity: 0.85 })
+  if (isPatih) {
+    weaponMesh = new THREE.Group();
+    const orbCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.26, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
     );
-    weaponMesh.position.set(0.75, 1.0, 0.35);
+    const orbShell = new THREE.Mesh(
+      new THREE.SphereGeometry(0.38, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 1.6, transparent: true, opacity: 0.75 })
+    );
+    const orbRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.46, 0.04, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    weaponMesh.add(orbCore, orbShell, orbRing);
+    weaponMesh.position.set(0.76, 1.15, 0.5);
     group.add(weaponMesh);
-  } else if (charKey === 'junita') {
-    weaponMesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.32),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.4 })
+  } else if (isJunita) {
+    weaponMesh = new THREE.Group();
+    const fistCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.32, 1),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x9333ea, emissiveIntensity: 1.7 })
     );
-    weaponMesh.position.set(0.75, 1.0, 0.35);
+    const fistArc = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(0.36, 0.04, 24, 6),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+    );
+    weaponMesh.add(fistCore, fistArc);
+    weaponMesh.position.set(0.74, 1.1, 0.46);
     group.add(weaponMesh);
-  } else if (charKey === 'azzam') {
-    weaponMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.1, 1.75, 0.2),
-      new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 0.9, metalness: 0.8 })
+  } else {
+    // Azzam's Suigetsu Ocean-Splitting Katana with Hilt & Guard
+    weaponMesh = new THREE.Group();
+    const blade = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 1.9, 0.16),
+      new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 1.4, metalness: 0.9 })
     );
-    weaponMesh.position.set(0.75, 1.45, 0.55);
-    weaponMesh.rotation.x = Math.PI / 4;
+    blade.position.y = 0.65;
+    const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 12), goldTrimMat);
+    tsuba.position.y = -0.3;
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.45, 8), darkArmorMat);
+    hilt.position.y = -0.55;
+    weaponMesh.add(blade, tsuba, hilt);
+    weaponMesh.position.set(0.78, 1.25, 0.58);
+    weaponMesh.rotation.x = 0.52;
     group.add(weaponMesh);
   }
 
-  // Legs
-  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 0.32), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-  leftLeg.position.set(-0.25, 0.45, 0);
-  group.add(leftLeg);
-
-  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.85, 0.32), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-  rightLeg.position.set(0.25, 0.45, 0);
-  group.add(rightLeg);
-
-  // Shield Bubble (visible when blocking with Triangle)
-  const shieldBubble = new THREE.Mesh(
-    new THREE.SphereGeometry(1.55, 20, 20),
-    new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.6, transparent: true, opacity: 0.32, wireframe: true })
-  );
-  shieldBubble.position.y = 1.45;
-  shieldBubble.visible = false;
-  group.add(shieldBubble);
-
-  // Signature Strike & Combo 3D VFX Attachments on Hero
+  // Strike Trail & Combo Visual Meshes
   const strikeTrail = new THREE.Mesh(
-    new THREE.TorusGeometry(1.15, 0.11, 10, 24, Math.PI * 1.15),
-    new THREE.MeshBasicMaterial({ color: cfg.secondaryColor, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+    new THREE.TorusGeometry(1.35, 0.08, 8, 24, Math.PI * 1.3),
+    new THREE.MeshBasicMaterial({ color: data.secondaryColor, transparent: true, opacity: 0.85 })
   );
-  strikeTrail.position.set(0, 1.45, 0.85);
-  strikeTrail.rotation.x = Math.PI / 2;
+  strikeTrail.position.set(0, 1.4, 0.6);
   strikeTrail.visible = false;
   group.add(strikeTrail);
 
-  // Patih: Swirling Kampo Light Sphere + Energy Ring
+  // PATIH: Spectacular Multi-Layered Swirling Wind & Light Sphere "KAMPO"
   const kampoGroup = new THREE.Group();
   const kampoCore = new THREE.Mesh(
-    new THREE.SphereGeometry(1.05, 20, 20),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x10b981, emissiveIntensity: 2.2, transparent: true, opacity: 0.85 })
+    new THREE.SphereGeometry(0.65, 20, 20),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
   );
-  const kampoSwirl = new THREE.Mesh(
-    new THREE.TorusGeometry(1.38, 0.14, 12, 28),
-    new THREE.MeshBasicMaterial({ color: 0x6ee7b7, transparent: true, opacity: 0.9 })
+  const kampoInner = new THREE.Mesh(
+    new THREE.SphereGeometry(1.15, 20, 20),
+    new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.65, wireframe: true })
   );
-  kampoSwirl.rotation.x = Math.PI / 3;
-  kampoGroup.add(kampoCore, kampoSwirl);
-  kampoGroup.position.set(0, 1.5, 1.65);
+  const kampoOuter = new THREE.Mesh(
+    new THREE.TorusGeometry(1.55, 0.11, 10, 32),
+    new THREE.MeshBasicMaterial({ color: 0xfef08a })
+  );
+  const kampoCrossRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.45, 0.09, 10, 32),
+    new THREE.MeshBasicMaterial({ color: 0x10b981 })
+  );
+  kampoCrossRing.rotation.x = Math.PI / 2;
+  kampoGroup.add(kampoCore, kampoInner, kampoOuter, kampoCrossRing);
+  kampoGroup.position.set(0, 1.6, 1.45);
   kampoGroup.visible = false;
   group.add(kampoGroup);
 
-  // Junita: Chidori-style Intense Lightning Fist & Arcs
+  // JUNITA: High-Voltage Arcing Lightning Sphere & Sky Bolt "TINJU PETIR"
   const lightningGroup = new THREE.Group();
-  const fistCore = new THREE.Mesh(
-    new THREE.OctahedronGeometry(1.15, 1),
-    new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 2.5, transparent: true, opacity: 0.9 })
+  const chidoriCore = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.75, 1),
+    new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
   );
-  const boltRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.09, 8, 20), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
-  const boltRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.08, 8, 20), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-  boltRing2.rotation.y = Math.PI / 2;
-  lightningGroup.add(fistCore, boltRing1, boltRing2);
-  lightningGroup.position.set(0, 1.5, 1.7);
+  const chidoriKnot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(1.05, 0.09, 48, 8, 3, 5),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+  );
+  const chidoriPurpleArc = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(1.28, 0.06, 40, 8, 2, 3),
+    new THREE.MeshBasicMaterial({ color: 0xc084fc })
+  );
+  const skyThunderBolt = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.55, 9, 6),
+    new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.85 })
+  );
+  skyThunderBolt.position.set(0, 3.8, 0.3);
+  lightningGroup.add(chidoriCore, chidoriKnot, chidoriPurpleArc, skyThunderBolt);
+  lightningGroup.position.set(0, 1.5, 1.35);
   lightningGroup.visible = false;
   group.add(lightningGroup);
 
-  // Azzam: Suigetsu Raidori Sazanami Flaming Ocean Wave Slash
+  // AZZAM: Blazing Ocean Crescent Wave Slash "RAIDORI SAZANAMI"
   const waveSlashGroup = new THREE.Group();
-  const waveArc = new THREE.Mesh(
-    new THREE.TorusGeometry(2.1, 0.24, 12, 32, Math.PI * 1.35),
-    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0xf97316, emissiveIntensity: 1.6, transparent: true, opacity: 0.9 })
+  const oceanCrescent1 = new THREE.Mesh(
+    new THREE.TorusGeometry(1.85, 0.22, 10, 32, Math.PI * 1.25),
+    new THREE.MeshBasicMaterial({ color: 0x0284c7 })
   );
-  waveArc.rotation.z = -Math.PI * 0.18;
-  const waveInner = new THREE.Mesh(
-    new THREE.TorusGeometry(1.65, 0.14, 10, 28, Math.PI * 1.25),
-    new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95 })
+  oceanCrescent1.rotation.z = -Math.PI * 0.12;
+  const oceanCrescent2 = new THREE.Mesh(
+    new THREE.TorusGeometry(2.25, 0.14, 10, 32, Math.PI * 1.35),
+    new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
   );
-  waveSlashGroup.add(waveArc, waveInner);
-  waveSlashGroup.position.set(0, 1.5, 1.45);
+  oceanCrescent2.rotation.z = -Math.PI * 0.18;
+  const blazingEmberArc = new THREE.Mesh(
+    new THREE.TorusGeometry(2.05, 0.12, 10, 32, Math.PI * 1.2),
+    new THREE.MeshBasicMaterial({ color: 0xf97316 })
+  );
+  blazingEmberArc.rotation.x = 0.45;
+  waveSlashGroup.add(oceanCrescent1, oceanCrescent2, blazingEmberArc);
+  waveSlashGroup.position.set(0, 1.5, 1.5);
   waveSlashGroup.visible = false;
   group.add(waveSlashGroup);
 
-  return { group, leftArm, rightArm, leftLeg, rightLeg, weaponMesh, shieldBubble, strikeTrail, kampoGroup, lightningGroup, waveSlashGroup };
+  const shieldBubble = new THREE.Mesh(
+    new THREE.SphereGeometry(1.65, 18, 18),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, wireframe: true })
+  );
+  shieldBubble.position.y = 1.4;
+  shieldBubble.visible = false;
+  group.add(shieldBubble);
+
+  return { group, leftArm, rightArm, leftLeg, rightLeg, cape, groundAura, weaponMesh, strikeTrail, kampoGroup, lightningGroup, waveSlashGroup, shieldBubble };
 }
 
-// Detailed 3D Demon Monster Builder (Horns, Glowing Eyes, Fangs, Wings/Spikes)
-function createDemonMonster3DModel(worldAccent, variant) {
+function createDemonMonster3DModel(accentHex, variant = 'brute_fiend') {
   const group = new THREE.Group();
   const isAerial = variant === 'crow' || variant === 'shuriken_fiend';
-  const isShooter = variant === 'pyro_fiend';
+  const demonSkin = new THREE.MeshStandardMaterial({ color: 0x1f1224, roughness: 0.5 });
+  const hornMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.3 });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
 
-  const demonSkin = new THREE.MeshStandardMaterial({
-    color: isAerial ? 0x1e102e : (isShooter ? 0x450a0a : 0x27121c),
-    roughness: 0.45,
-    metalness: 0.25
-  });
-  const hornMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 });
-  const eyeMat = new THREE.MeshBasicMaterial({ color: isAerial ? 0xfacc15 : 0xff2a55 });
-  const accentMat = new THREE.MeshStandardMaterial({
-    color: worldAccent,
-    emissive: worldAccent,
-    emissiveIntensity: 0.75
-  });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.35, 0.75), demonSkin);
+  body.position.y = isAerial ? 2.3 : 1.35;
+  group.add(body);
 
-  // Hunchbacked Demon Torso
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.25, 0.75), demonSkin);
-  torso.position.y = isAerial ? 2.35 : 1.25;
-  torso.rotation.x = 0.2;
-  torso.castShadow = true;
-  group.add(torso);
-
-  // Glowing Demon Core / Spine Spikes
-  const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), accentMat);
-  chestCore.position.set(0, isAerial ? 2.35 : 1.25, 0.42);
-  group.add(chestCore);
-
-  for (let s = 0; s < 3; s++) {
-    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 6), hornMat);
-    spike.position.set(0, (isAerial ? 2.05 : 0.95) + s * 0.32, -0.45);
-    spike.rotation.x = -0.65;
-    group.add(spike);
-  }
-
-  // Monster Head with Curved Horns & Fanged Jaw
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.72), demonSkin);
-  head.position.set(0, isAerial ? 3.15 : 2.05, 0.12);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.68), demonSkin);
+  head.position.y = isAerial ? 3.2 : 2.25;
   group.add(head);
 
-  const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.75, 7), hornMat);
-  hornL.position.set(-0.36, isAerial ? 3.62 : 2.52, 0.05);
-  hornL.rotation.z = 0.42;
-  group.add(hornL);
+  [-0.28, 0.28].forEach(hx => {
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.65, 6), hornMat);
+    horn.position.set(hx, (isAerial ? 3.65 : 2.7), 0);
+    horn.rotation.z = hx < 0 ? 0.35 : -0.35;
+    group.add(horn);
+  });
 
-  const hornR = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.75, 7), hornMat);
-  hornR.position.set(0.36, isAerial ? 3.62 : 2.52, 0.05);
-  hornR.rotation.z = -0.42;
-  group.add(hornR);
-
-  // Glowing Evil Eyes
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), eyeMat);
-  eyeL.position.set(-0.17, isAerial ? 3.2 : 2.1, 0.48);
-  const eyeR = eyeL.clone();
-  eyeR.position.x = 0.17;
-  group.add(eyeL, eyeR);
-
-  // Sharp Fangs
-  const fangL = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 5), hornMat);
-  fangL.position.set(-0.15, isAerial ? 2.86 : 1.76, 0.46);
-  fangL.rotation.x = Math.PI;
-  const fangR = fangL.clone();
-  fangR.position.x = 0.15;
-  group.add(fangL, fangR);
+  [-0.16, 0.16].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), eyeMat);
+    eye.position.set(ex, isAerial ? 3.25 : 2.3, 0.35);
+    group.add(eye);
+  });
 
   // Claws / Arms
   const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.05, 0.28), demonSkin);
@@ -1643,56 +1984,131 @@ function createDemonMonster3DModel(worldAccent, variant) {
   return { group, leftArm, rightArm, wingL, wingR, legL, legR, dangerRing };
 }
 
-// Procedural 3D Demon Villain / Boss Builder
+// Procedural Terrifying Monstrous Demon Lord / Boss Builder
 function createVillain3DModel(bossData, isArenaBoss = true) {
   const group = new THREE.Group();
-  const s = bossData.scale || 1.5;
+  const s = bossData.scale || 1.65;
 
-  const bodyMat = new THREE.MeshStandardMaterial({ color: bossData.color, roughness: 0.4, metalness: 0.3 });
-  const glowMat = new THREE.MeshStandardMaterial({ color: bossData.accent, emissive: bossData.accent, emissiveIntensity: 0.9 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: bossData.color, roughness: 0.45, metalness: 0.35 });
+  const darkChitinMat = new THREE.MeshStandardMaterial({ color: 0x09050d, roughness: 0.35, metalness: 0.6 });
+  const boneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25 });
+  const glowMat = new THREE.MeshStandardMaterial({ color: bossData.accent, emissive: bossData.accent, emissiveIntensity: 1.35 });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
 
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.3 * s, 1.6 * s, 0.8 * s), bodyMat);
-  torso.position.y = 1.7 * s;
+  // Massive Monstrous Hunched Torso + Ribcage Armor
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.55 * s, 1.85 * s, 1.05 * s), skinMat);
+  torso.position.y = 1.85 * s;
+  torso.rotation.x = 0.16;
   torso.castShadow = true;
   group.add(torso);
 
-  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.45 * s), glowMat);
-  core.position.set(0, 1.75 * s, 0.42 * s);
+  // Glowing Demon Heart Core
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.48 * s, 1), glowMat);
+  core.position.set(0, 1.9 * s, 0.56 * s);
   group.add(core);
 
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.75 * s, 0.75 * s, 0.75 * s), bodyMat);
-  head.position.y = 2.95 * s;
+  // Jagged Dorsal Spine Spikes along Back
+  for (let i = 0; i < 4; i++) {
+    const dorsalSpike = new THREE.Mesh(new THREE.ConeGeometry(0.22 * s, 0.95 * s, 6), boneMat);
+    dorsalSpike.position.set(0, (1.35 + i * 0.42) * s, -0.65 * s);
+    dorsalSpike.rotation.x = -0.7;
+    group.add(dorsalSpike);
+  }
+
+  // Monstrous Beast Skull Head with Glowing Eyes & Fangs
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.92 * s, 0.85 * s, 0.95 * s), darkChitinMat);
+  head.position.set(0, 3.1 * s, 0.18 * s);
   group.add(head);
 
-  // Horns
-  const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.18 * s, 0.85 * s, 8), glowMat);
-  hornL.position.set(-0.42 * s, 3.45 * s, 0);
-  hornL.rotation.z = 0.35;
-  group.add(hornL);
+  // Four Glowing Evil Eyes
+  [
+    [-0.24, 3.22, 0.66, 0.11],
+    [0.24, 3.22, 0.66, 0.11],
+    [-0.14, 3.38, 0.65, 0.07],
+    [0.14, 3.38, 0.65, 0.07]
+  ].forEach(([ex, ey, ez, er]) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(er * s, 8, 8), eyeMat);
+    eye.position.set(ex * s, ey * s, ez * s);
+    group.add(eye);
+  });
 
-  const hornR = new THREE.Mesh(new THREE.ConeGeometry(0.18 * s, 0.85 * s, 8), glowMat);
-  hornR.position.set(0.42 * s, 3.45 * s, 0);
-  hornR.rotation.z = -0.35;
-  group.add(hornR);
+  // Lower Jaw & Sharp Fangs
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.76 * s, 0.28 * s, 0.85 * s), skinMat);
+  jaw.position.set(0, 2.66 * s, 0.24 * s);
+  group.add(jaw);
 
-  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.42 * s, 1.35 * s, 0.42 * s), bodyMat);
-  leftArm.position.set(-0.98 * s, 1.7 * s, 0);
-  group.add(leftArm);
+  [-0.24, -0.08, 0.08, 0.24].forEach(fx => {
+    const fang = new THREE.Mesh(new THREE.ConeGeometry(0.07 * s, 0.28 * s, 5), boneMat);
+    fang.position.set(fx * s, 2.82 * s, 0.65 * s);
+    fang.rotation.x = Math.PI;
+    group.add(fang);
+  });
 
-  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.42 * s, 1.35 * s, 0.42 * s), bodyMat);
-  rightArm.position.set(0.98 * s, 1.7 * s, 0);
-  group.add(rightArm);
+  // Double Curved Demonic Great Horns
+  const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.22 * s, 1.35 * s, 8), boneMat);
+  hornL.position.set(-0.55 * s, 3.75 * s, 0.05 * s);
+  hornL.rotation.z = 0.48;
+  const hornR = new THREE.Mesh(new THREE.ConeGeometry(0.22 * s, 1.35 * s, 8), boneMat);
+  hornR.position.set(0.55 * s, 3.75 * s, 0.05 * s);
+  hornR.rotation.z = -0.48;
+
+  const subHornL = new THREE.Mesh(new THREE.ConeGeometry(0.14 * s, 0.8 * s, 7), glowMat);
+  subHornL.position.set(-0.62 * s, 3.25 * s, 0.22 * s);
+  subHornL.rotation.set(0.4, 0, 0.85);
+  const subHornR = subHornL.clone();
+  subHornR.position.x = 0.62 * s;
+  subHornR.rotation.z = -0.85;
+  group.add(hornL, hornR, subHornL, subHornR);
+
+  // Spiked Shoulder Pauldrons & Giant Clawed Arms
+  const shoulderL = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 * s, 0), darkChitinMat);
+  shoulderL.position.set(-1.05 * s, 2.55 * s, 0);
+  const shoulderR = shoulderL.clone();
+  shoulderR.position.x = 1.05 * s;
+  group.add(shoulderL, shoulderR);
+
+  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.48 * s, 1.55 * s, 0.48 * s), skinMat);
+  leftArm.position.set(-1.12 * s, 1.75 * s, 0.15 * s);
+  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.48 * s, 1.55 * s, 0.48 * s), skinMat);
+  rightArm.position.set(1.12 * s, 1.75 * s, 0.15 * s);
+
+  // Razor Claws on Hands
+  [-1.12, 1.12].forEach(ax => {
+    for (let c = -1; c <= 1; c++) {
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.08 * s, 0.48 * s, 5), boneMat);
+      claw.position.set((ax + c * 0.12) * s, 0.88 * s, 0.3 * s);
+      claw.rotation.x = Math.PI * 0.85;
+      group.add(claw);
+    }
+  });
+  group.add(leftArm, rightArm);
+
+  // Giant Tattered Demon Wings
+  const wingL = new THREE.Mesh(new THREE.BoxGeometry(1.95 * s, 1.35 * s, 0.12 * s), darkChitinMat);
+  wingL.position.set(-1.55 * s, 2.45 * s, -0.45 * s);
+  wingL.rotation.y = 0.32;
+  const wingR = wingL.clone();
+  wingR.position.x = 1.55 * s;
+  wingR.rotation.y = -0.32;
+  group.add(wingL, wingR);
+
+  // Heavy Monster Legs
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.52 * s, 1.05 * s, 0.55 * s), darkChitinMat);
+  legL.position.set(-0.45 * s, 0.52 * s, 0);
+  const legR = legL.clone();
+  legR.position.x = 0.45 * s;
+  group.add(legL, legR);
 
   // Special Aura Ring (Susanoo / Tornado / Eternal Fire / Hades Necro)
   const auraRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.45 * s, 0.1 * s, 10, 32),
+    new THREE.TorusGeometry(1.65 * s, 0.12 * s, 10, 32),
     glowMat
   );
   auraRing.rotation.x = Math.PI / 2;
   auraRing.position.y = 0.25;
   group.add(auraRing);
 
-  return { group, leftArm, rightArm, auraRing, core };
+  return { group, leftArm, rightArm, wingL, wingR, auraRing, core };
 }
 
 /* ============================================================================
@@ -1734,14 +2150,91 @@ function goToCharSelect() {
   showScreen('screen-char');
 }
 
+function startSoloAdventure() {
+  MabarSystem.reset();
+  goToCharSelect();
+}
+
+function openMabarModal() {
+  try {
+    AudioEngine.init();
+    AudioEngine.startBGM();
+    AudioEngine.sfxClick();
+  } catch (e) {}
+  const modal = document.getElementById('modal-mabar');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeMabarModal() {
+  try { AudioEngine.sfxClick(); } catch (e) {}
+  const modal = document.getElementById('modal-mabar');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+async function createMabarRoom() {
+  try { AudioEngine.sfxClick(); } catch (e) {}
+  const btn = document.getElementById('btn-create-room');
+  btn.textContent = '⏳ MEMBUAT RUANGAN...';
+  btn.disabled = true;
+  const code = await MabarSystem.createRoom();
+  document.getElementById('mabar-host-code').textContent = code;
+  document.getElementById('mabar-generated-box').classList.remove('hidden');
+  document.getElementById('btn-proceed-host').classList.remove('hidden');
+  btn.textContent = '✅ RUANGAN AKTIF';
+}
+
+function copyMabarCode() {
+  const code = document.getElementById('mabar-host-code').textContent;
+  const temp = document.createElement('input');
+  temp.value = code;
+  document.body.appendChild(temp);
+  temp.select();
+  document.execCommand('copy');
+  document.body.removeChild(temp);
+  showBanner(`📋 Kode ruangan ${code} berhasil disalin!`);
+}
+
+function proceedMabarToCharSelect() {
+  closeMabarModal();
+  goToCharSelect();
+}
+
+async function joinMabarRoom() {
+  try { AudioEngine.sfxClick(); } catch (e) {}
+  const input = document.getElementById('mabar-join-input');
+  const feedback = document.getElementById('mabar-join-feedback');
+  const btn = document.getElementById('btn-join-room');
+  feedback.textContent = '';
+  btn.disabled = true;
+  btn.textContent = '⏳ MENGHUBUNGKAN...';
+
+  const res = await MabarSystem.joinRoom(input.value);
+  btn.disabled = false;
+  btn.textContent = '🚀 GABUNG RUANGAN';
+
+  if (!res.ok) {
+    feedback.textContent = res.msg;
+    return;
+  }
+  closeMabarModal();
+  goToCharSelect();
+}
+
 function selectCharacter(charKey) {
   try { AudioEngine.sfxClick(); } catch (e) {}
   state.selectedChar = charKey;
+  if (MabarSystem.isActive && !MabarSystem.isHost) {
+    // Guest skips difficulty selection because host controls room difficulty
+    selectDifficulty(state.difficulty || 'medium');
+    return;
+  }
   showScreen('screen-difficulty');
 }
 
 function selectDifficulty(diffKey) {
-  AudioEngine.sfxClick();
+  try { AudioEngine.sfxClick(); } catch (e) {}
   state.difficulty = diffKey;
   state.quizHistory = [];
   state.currentWorldIdx = 0;
@@ -1852,10 +2345,12 @@ function loadStageSegment() {
   frameTop.position.set(0, 5.5, 0);
   const portal = new THREE.Mesh(
     new THREE.PlaneGeometry(4.3, 5.1),
-    new THREE.MeshStandardMaterial({ color: world.accentColor, emissive: world.accentColor, emissiveIntensity: 1.0, transparent: true, opacity: 0.68, side: THREE.DoubleSide })
+    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.0, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
   );
   portal.position.set(0, 2.65, 0);
   gateGroup.add(frameL, frameR, frameTop, portal);
+  gateGroup.userData.portalMesh = portal;
+  gateGroup.userData.unlocked = false;
   gateGroup.position.set(0, 0, -58);
   worldGroup.add(gateGroup);
   doorMesh = gateGroup;
@@ -1981,27 +2476,31 @@ function enterBossArena(mode) {
   heroMesh.rotation.y = Math.PI;
   worldGroup.add(heroMesh);
 
-  // Boss in Arena
+  // Boss in Arena (Hard difficulty makes Raja Iblis significantly stronger & faster)
   const builtBoss = createVillain3DModel(bossSpec, true);
   bossMesh = builtBoss.group;
   bossParts = builtBoss;
   bossMesh.position.set(0, 0, -7);
   worldGroup.add(bossMesh);
 
+  const isHard = state.difficulty === 'hard';
+  const scaledBossMaxHp = isHard ? Math.round(bossSpec.maxHp * 1.65) : bossSpec.maxHp;
+
   state.boss = {
     ...bossSpec,
-    hp: bossSpec.maxHp,
+    maxHp: scaledBossMaxHp,
+    hp: scaledBossMaxHp,
     x: 0,
     z: -7,
     hpVisibleTimer: 0,
     hitFlashTimer: 0,
-    attackCooldown: 2.2,
-    comboCooldown: 5.5
+    attackCooldown: isHard ? 1.25 : 2.2,
+    comboCooldown: isHard ? 3.2 : 5.5
   };
 
   // Show Boss HUD
   document.getElementById('boss-hud').classList.remove('hidden');
-  document.getElementById('boss-hud-name').textContent = `${bossSpec.name} (${bossSpec.skillDesc})`;
+  document.getElementById('boss-hud-name').textContent = `${bossSpec.name}${isHard ? ' [MODE HARD]' : ''} (${bossSpec.skillDesc})`;
   updateHUD();
   showBanner(`⚔️ PERTARUNGAN ISTANA: ${bossSpec.name}!`);
 }
@@ -2299,15 +2798,19 @@ function actionPunchKick() {
         spawnBloodOrb(e.x, e.z);
         worldGroup.remove(e.mesh);
         state.enemies.splice(i, 1);
+        if (state.enemies.length === 0) {
+          showBanner('🔓 Semua monster iblis dikalahkan! Segel Pintu Checkpoint terbuka!');
+        }
       }
     }
   }
 
-  // Hit Boss in range (Rule 5 & 6: Basic punch/kick deals 5 XP damage to Boss/Sukitake)
+  // Hit Boss in range (Hard mode reduces incoming damage slightly due to demonic armor)
   if (state.boss) {
     const distBoss = Math.hypot(state.boss.x - state.hero.x, state.boss.z - state.hero.z);
     if (distBoss < 4.5) {
-      damageBoss(5, false);
+      const bossPunchDmg = state.difficulty === 'hard' ? 4 : 5;
+      damageBoss(bossPunchDmg, false);
       hitSomething = true;
     }
   }
@@ -2336,13 +2839,16 @@ function actionComboUltimate() {
   // Activate Character-Specific 3D Combo Visuals
   if (state.selectedChar === 'patih' && heroParts.kampoGroup) {
     heroParts.kampoGroup.visible = true;
-    spawnExpandingComboWave(0x10b981, 0xa7f3d0, 7.8);
+    spawnExpandingComboWave(0x10b981, 0xfef08a, 8.6);
+    setTimeout(() => spawnExpandingComboWave(0x34d399, 0xffffff, 6.5), 110);
   } else if (state.selectedChar === 'junita' && heroParts.lightningGroup) {
     heroParts.lightningGroup.visible = true;
-    spawnExpandingComboWave(0x38bdf8, 0xc084fc, 7.8);
+    spawnExpandingComboWave(0x38bdf8, 0xc084fc, 8.8);
+    setTimeout(() => spawnExpandingComboWave(0xe0f2fe, 0x9333ea, 6.8), 110);
   } else if (state.selectedChar === 'azzam' && heroParts.waveSlashGroup) {
     heroParts.waveSlashGroup.visible = true;
-    spawnExpandingComboWave(0x0284c7, 0xf97316, 8.2);
+    spawnExpandingComboWave(0x0284c7, 0xf97316, 9.2);
+    setTimeout(() => spawnExpandingComboWave(0x38bdf8, 0xfef08a, 7.2), 110);
   }
   spawnSlashEffect(charData.secondaryColor, 6.2);
 
@@ -2361,15 +2867,19 @@ function actionComboUltimate() {
         spawnBloodOrb(e.x, e.z);
         worldGroup.remove(e.mesh);
         state.enemies.splice(i, 1);
+        if (state.enemies.length === 0) {
+          showBanner('🔓 Semua monster iblis dikalahkan! Segel Pintu Checkpoint terbuka!');
+        }
       }
     }
   }
 
-  // Rule 5 & 6: Combo deals 15 XP damage to Boss / Sukitake Tori
+  // Hard mode demonic armor reduces combo damage slightly
   if (state.boss) {
     const distBoss = Math.hypot(state.boss.x - state.hero.x, state.boss.z - state.hero.z);
     if (distBoss < 8.5) {
-      damageBoss(15, true);
+      const bossComboDmg = state.difficulty === 'hard' ? 11 : 15;
+      damageBoss(bossComboDmg, true);
     }
   }
 
@@ -2645,6 +3155,16 @@ function updateHUD() {
   document.getElementById('hud-hero-name').textContent = charData.name;
   document.getElementById('hud-diff-badge').textContent = state.difficulty.toUpperCase();
 
+  const mabarBadge = document.getElementById('hud-mabar-badge');
+  if (mabarBadge) {
+    if (MabarSystem.isActive && MabarSystem.roomCode) {
+      mabarBadge.classList.remove('hidden');
+      document.getElementById('hud-room-code-text').textContent = MabarSystem.roomCode;
+    } else {
+      mabarBadge.classList.add('hidden');
+    }
+  }
+
   document.getElementById('hud-hp-text').textContent = `${state.hero.hp} / ${state.hero.maxHp}`;
   document.getElementById('hud-hp-bar').style.width = `${(state.hero.hp / state.hero.maxHp) * 100}%`;
 
@@ -2665,7 +3185,10 @@ function updateHUD() {
   } else if (state.phase === 'boss') {
     document.getElementById('hud-objective').textContent = `Istana Penguasa: ${world.boss.name}`;
   } else {
-    document.getElementById('hud-objective').textContent = `Pintu Checkpoint: ${state.currentDoorIdx + 1} / 10`;
+    const rem = state.enemies.length;
+    document.getElementById('hud-objective').textContent = rem > 0
+      ? `Pintu ${state.currentDoorIdx + 1}/10 🔒 (Kalahkan ${rem} Monster)`
+      : `Pintu ${state.currentDoorIdx + 1}/10 🔓 (Masuk Gerbang!)`;
   }
 
   if (state.boss) {
@@ -2729,6 +3252,22 @@ function drawMiniMap() {
     ctx.fill();
   }
 
+  // Co-op Teammate Markers (Cyan dots)
+  if (MabarSystem.isActive) {
+    ctx.fillStyle = '#38bdf8';
+    for (const [, peer] of MabarSystem.peers.entries()) {
+      if (peer.mesh && peer.mesh.visible && peer.data) {
+        const dx = (peer.data.x - state.hero.x) * scale;
+        const dz = (peer.data.z - state.hero.z) * scale;
+        if (Math.abs(dx) < 44 && Math.abs(dz) < 44) {
+          ctx.beginPath();
+          ctx.arc(cx + dx, cy + dz, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
   // Player Arrow at Center
   ctx.save();
   ctx.translate(cx, cy);
@@ -2767,6 +3306,7 @@ function animate() {
     updateBossAI(dt, elapsed);
     updateOrbsAndParticles(dt, elapsed);
     updateFloatingEnemyBars(dt);
+    MabarSystem.tickSync(performance.now());
     drawMiniMap();
   }
 
@@ -2791,12 +3331,21 @@ function updateHero(dt, elapsed) {
     state.hero.z += moveZ * speed * dt;
     state.hero.yaw = Math.atan2(moveX, moveZ);
 
-    // Limb swing animation
+    // Limb & Cape swing animation
     heroParts.leftLeg.rotation.x = Math.sin(elapsed * 14) * 0.65;
     heroParts.rightLeg.rotation.x = -Math.sin(elapsed * 14) * 0.65;
+    if (heroParts.cape) heroParts.cape.rotation.x = 0.35 + Math.sin(elapsed * 14) * 0.14;
   } else {
     heroParts.leftLeg.rotation.x = 0;
     heroParts.rightLeg.rotation.x = 0;
+    if (heroParts.cape) heroParts.cape.rotation.x = 0.16 + Math.sin(elapsed * 3.5) * 0.05;
+  }
+
+  if (heroParts.groundAura) {
+    heroParts.groundAura.rotation.z = elapsed * 2.2;
+  }
+  if (heroParts.weaponMesh && (state.selectedChar === 'patih' || state.selectedChar === 'junita')) {
+    heroParts.weaponMesh.rotation.y = elapsed * 5;
   }
 
   // Keep hero inside extended stage/arena bounds
@@ -2843,44 +3392,86 @@ function updateHero(dt, elapsed) {
   // Combo Ultimate Animation State (Kampo / Tinju Petir / Raidori Sazanami)
   if (state.hero.comboTimer > 0) {
     state.hero.comboTimer -= dt;
+    const progress = 1 - (state.hero.comboTimer / 0.85);
     if (heroParts.kampoGroup && heroParts.kampoGroup.visible) {
-      heroParts.kampoGroup.rotation.z += dt * 18;
-      heroParts.kampoGroup.scale.setScalar(1 + Math.sin(elapsed * 25) * 0.22);
+      heroParts.kampoGroup.rotation.z += dt * 24;
+      heroParts.kampoGroup.rotation.y += dt * 16;
+      heroParts.kampoGroup.position.z = 1.45 + progress * 2.2;
+      heroParts.kampoGroup.scale.setScalar(1.1 + Math.sin(elapsed * 28) * 0.28 + progress * 0.45);
+      heroParts.rightArm.rotation.x = -Math.PI * 0.55;
     }
     if (heroParts.lightningGroup && heroParts.lightningGroup.visible) {
-      heroParts.lightningGroup.rotation.y += dt * 20;
-      heroParts.lightningGroup.rotation.x += dt * 14;
-      heroParts.lightningGroup.scale.setScalar(1.1 + Math.cos(elapsed * 30) * 0.25);
+      heroParts.lightningGroup.rotation.y += dt * 26;
+      heroParts.lightningGroup.rotation.x += dt * 18;
+      heroParts.lightningGroup.position.z = 1.35 + progress * 2.4;
+      heroParts.lightningGroup.scale.setScalar(1.15 + Math.cos(elapsed * 34) * 0.3);
+      heroParts.rightArm.rotation.x = -Math.PI * 0.6;
     }
     if (heroParts.waveSlashGroup && heroParts.waveSlashGroup.visible) {
-      heroParts.waveSlashGroup.rotation.z += dt * 12;
-      heroParts.waveSlashGroup.scale.setScalar(1 + (0.85 - state.hero.comboTimer) * 1.4);
+      heroParts.waveSlashGroup.rotation.z += dt * 18;
+      heroParts.waveSlashGroup.rotation.x = Math.sin(progress * Math.PI) * 0.65;
+      heroParts.waveSlashGroup.position.z = 1.5 + progress * 2.8;
+      heroParts.waveSlashGroup.scale.setScalar(1.1 + progress * 1.55);
+      heroParts.rightArm.rotation.x = -Math.PI * 0.7;
     }
   } else {
-    if (heroParts.kampoGroup) { heroParts.kampoGroup.visible = false; heroParts.kampoGroup.scale.setScalar(1); }
-    if (heroParts.lightningGroup) { heroParts.lightningGroup.visible = false; heroParts.lightningGroup.scale.setScalar(1); }
-    if (heroParts.waveSlashGroup) { heroParts.waveSlashGroup.visible = false; heroParts.waveSlashGroup.scale.setScalar(1); }
+    if (heroParts.kampoGroup) {
+      heroParts.kampoGroup.visible = false;
+      heroParts.kampoGroup.scale.setScalar(1);
+      heroParts.kampoGroup.position.z = 1.45;
+    }
+    if (heroParts.lightningGroup) {
+      heroParts.lightningGroup.visible = false;
+      heroParts.lightningGroup.scale.setScalar(1);
+      heroParts.lightningGroup.position.z = 1.35;
+    }
+    if (heroParts.waveSlashGroup) {
+      heroParts.waveSlashGroup.visible = false;
+      heroParts.waveSlashGroup.scale.setScalar(1);
+      heroParts.waveSlashGroup.position.z = 1.5;
+    }
   }
 
-  if (state.hero.invulnTimer > 0) state.hero.invulnTimer -= dt;
-
-  // Rotate Signature Weapon Sphere / Sword
-  if (heroParts.weaponMesh) {
-    heroParts.weaponMesh.rotation.y += dt * 6;
+  if (state.hero.invulnTimer > 0) {
+    state.hero.invulnTimer -= dt;
   }
 
-  // Update Hero 3D Mesh & Follow Camera
-  heroMesh.position.set(state.hero.x, state.hero.y, state.hero.z);
-  heroMesh.rotation.y = state.hero.yaw;
+  // Update 3D Hero Mesh Transform & Smooth Follow Camera
+  if (heroMesh) {
+    heroMesh.position.set(state.hero.x, state.hero.y, state.hero.z);
+    heroMesh.rotation.y = state.hero.yaw;
+  }
 
-  camera.position.lerp(new THREE.Vector3(state.hero.x * 0.65, state.hero.y + 6.8, state.hero.z + 10.5), 0.14);
-  camera.lookAt(state.hero.x, state.hero.y + 1.5, state.hero.z - 3.5);
+  const targetCamX = state.hero.x * 0.72;
+  const targetCamY = 6.2 + state.hero.y * 0.45;
+  const targetCamZ = state.hero.z + 10.5;
+  camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 8);
+  camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 8);
+  camera.position.z += (targetCamZ - camera.position.z) * Math.min(1, dt * 8);
+  camera.lookAt(state.hero.x, 1.6 + state.hero.y * 0.4, state.hero.z - 4.2);
 
-  // Check if Hero reached Checkpoint Door in Stage Mode
+  // Checkpoint Gate Unlock & Trigger Check (Locked until all demon monsters are defeated)
   if (state.phase === 'stage' && doorMesh) {
-    const distToGate = Math.hypot(state.hero.x - doorMesh.position.x, state.hero.z - doorMesh.position.z);
-    if (distToGate < 2.8) {
-      triggerCheckpointQuiz();
+    const portal = doorMesh.userData.portalMesh;
+    if (state.enemies.length === 0 && !doorMesh.userData.unlocked) {
+      doorMesh.userData.unlocked = true;
+      const world = WORLDS_DATA[state.currentWorldIdx];
+      if (portal) {
+        portal.material.color.setHex(world.accentColor);
+        portal.material.emissive.setHex(world.accentColor);
+      }
+      updateHUD();
+    }
+
+    const distGate = Math.hypot(state.hero.x - doorMesh.position.x, state.hero.z - doorMesh.position.z);
+    if (distGate < 3.4) {
+      if (state.enemies.length > 0) {
+        if (state.hero.z < -54.5) state.hero.z = -54.5;
+        if (heroMesh) heroMesh.position.z = state.hero.z;
+        showBanner(`🔒 Pintu terkunci! Kalahkan ${state.enemies.length} monster iblis terlebih dahulu!`);
+      } else {
+        triggerCheckpointQuiz();
+      }
     }
   }
 }
@@ -2987,38 +3578,52 @@ function spawnEnemyProjectile(x, y, z, dirX, dirZ, dmg, variant = 'pyro_fiend') 
 function updateBossAI(dt, elapsed) {
   if (!state.boss || !bossMesh) return;
 
+  const isHard = state.difficulty === 'hard';
   const dx = state.hero.x - state.boss.x;
   const dz = state.hero.z - state.boss.z;
   const dist = Math.hypot(dx, dz);
 
-  // Move Boss toward Hero
+  // Move Boss toward Hero (much faster in Hard mode)
+  const bossSpeed = isHard ? 5.1 : 3.4;
   if (dist > 2.8) {
-    state.boss.x += (dx / dist) * 3.4 * dt;
-    state.boss.z += (dz / dist) * 3.4 * dt;
+    state.boss.x += (dx / dist) * bossSpeed * dt;
+    state.boss.z += (dz / dist) * bossSpeed * dt;
   }
 
   bossMesh.position.set(state.boss.x, 0, state.boss.z);
   bossMesh.rotation.y = Math.atan2(dx, dz);
-  if (bossParts.auraRing) bossParts.auraRing.rotation.z = elapsed * 2.5;
-
-  // Boss Normal Attack (Rule 2: Boss normal hit = -5 XP)
-  state.boss.attackCooldown -= dt;
-  if (state.boss.attackCooldown <= 0 && dist < 3.6) {
-    state.boss.attackCooldown = 2.0;
-    damageHero(5);
-    spawnSlashEffect(state.boss.accent, 3.2, state.boss.x, state.boss.z);
+  if (bossParts.auraRing) bossParts.auraRing.rotation.z = elapsed * (isHard ? 4.2 : 2.5);
+  if (bossParts.wingL && bossParts.wingR) {
+    const wingBeat = Math.sin(elapsed * 7) * 0.25;
+    bossParts.wingL.rotation.y = 0.32 + wingBeat;
+    bossParts.wingR.rotation.y = -0.32 - wingBeat;
   }
 
-  // Boss Signature Combo Attack (Rule 2: Boss combo hit = -15 XP)
+  // Boss Normal Attack (Hard mode deals heavier damage & strikes faster)
+  state.boss.attackCooldown -= dt;
+  if (state.boss.attackCooldown <= 0 && dist < 3.9) {
+    state.boss.attackCooldown = isHard ? 1.25 : 2.0;
+    damageHero(isHard ? 9 : 5);
+    spawnSlashEffect(state.boss.accent, 3.6, state.boss.x, state.boss.z);
+  }
+
+  // Boss Signature Combo Attack (Hard mode fires multi-spread demonic projectiles + shockwave)
   state.boss.comboCooldown -= dt;
   if (state.boss.comboCooldown <= 0) {
-    state.boss.comboCooldown = 5.2;
+    state.boss.comboCooldown = isHard ? 3.2 : 5.2;
     showBanner(`⚠️ ${state.boss.name} menggunakan ${state.boss.skillDesc}!`);
-    spawnSlashEffect(0xf43f5e, 6.2, state.boss.x, state.boss.z);
-    if (dist < 6.0) {
-      damageHero(15);
-    } else if (dist > 0.1) {
-      spawnEnemyProjectile(state.boss.x, 1.3, state.boss.z, dx / dist, dz / dist, 15);
+    spawnSlashEffect(0xf43f5e, isHard ? 7.4 : 6.2, state.boss.x, state.boss.z);
+    const comboHitDmg = isHard ? 22 : 15;
+    if (dist < (isHard ? 7.0 : 6.0)) {
+      damageHero(comboHitDmg);
+    }
+    if (dist > 0.1) {
+      const baseAngle = Math.atan2(dx, dz);
+      const spreadAngles = isHard ? [-0.28, 0, 0.28] : [0];
+      spreadAngles.forEach(offset => {
+        const ang = baseAngle + offset;
+        spawnEnemyProjectile(state.boss.x, 1.4, state.boss.z, Math.sin(ang), Math.cos(ang), comboHitDmg);
+      });
     }
   }
 }
@@ -3150,13 +3755,6 @@ function bootGame() {
   } catch (err) {
     console.warn('Controls bind fallback:', err);
   }
-  const startBtn = document.getElementById('btn-start-adventure');
-  if (startBtn) {
-    startBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      goToCharSelect();
-    });
-  }
   try {
     animate();
   } catch (err) {
@@ -3172,4 +3770,4 @@ if (document.readyState === 'complete' || document.readyState === 'interactive')
 }
 </script>
 </body>
-</html>
+          </html>
